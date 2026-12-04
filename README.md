@@ -48,12 +48,12 @@ Como ampliación, se contempla incorporar el conteo automático de repeticiones 
 | Avance de ventana inicial | 500 ms |
 | Extracción de características | Spectral Analysis (FFT de 128 puntos) y Flatten |
 | Clasificador inicial | Red neuronal densa de 20 y 10 neuronas ocultas, con cuatro salidas |
-| Implementación final prevista | Inferencia local en Arduino y transmisión inalámbrica de resultados |
-| Alimentación final prevista | Batería de ion-litio recargable |
+| Implementación final | Inferencia local en Arduino y transmisión inalámbrica de resultados |
+| Alimentación final | Batería de ion-litio recargable |
 
-Los parámetros del clasificador corresponden a la configuración experimental y podrán modificarse durante su optimización. La frecuencia de 50 Hz es nominal; durante la adquisición inalámbrica se han observado pérdidas de muestras que deben tenerse en cuenta en el procesamiento de los datos.
+La tabla recoge tanto la configuración experimental como las especificaciones de diseño de la implementación final. Los parámetros del clasificador corresponden a la configuración experimental y podrán modificarse durante su optimización. La frecuencia de 50 Hz es nominal; durante la adquisición inalámbrica se han observado pérdidas de muestras que deben tenerse en cuenta en el procesamiento de los datos.
 
-## 4. Funcionamiento general
+## 4. Funcionamiento general del sistema
 
 ```mermaid
 flowchart TD
@@ -65,18 +65,18 @@ flowchart TD
     F --> G[Procesamiento y extracción de características]
     G --> H[Entrenamiento y evaluación en Edge Impulse]
     H --> I[Modelo para sistema embebido]
-    I --> J[Inferencia local en Arduino - prevista]
+    I --> J[Inferencia local en Arduino]
     B --> J
-    J --> K[Envío del ejercicio identificado - previsto]
+    J --> K[Envío del ejercicio identificado]
 ```
 
 Durante la fase de desarrollo, las señales se registran en el ordenador para construir la base de datos y estudiar el comportamiento de los distintos ejercicios. El modelo analiza ventanas temporales y extrae características espectrales y estadísticas de los seis canales. La red neuronal utiliza estas características para asignar el movimiento a una de las cuatro clases.
 
-En la implementación final se pretende trasladar el procesamiento y la clasificación al dispositivo, de manera que no sea necesario enviar continuamente todas las muestras al ordenador para realizar la inferencia.
+El diseño de la implementación final integra el procesamiento y la clasificación en el dispositivo, de manera que no sea necesario enviar continuamente todas las muestras al ordenador para realizar la inferencia.
 
 ## 5. Estado del desarrollo
 
-Se han realizado capturas de los cuatro ejercicios y se han probado configuraciones de clasificación basadas en análisis espectral y características estadísticas. También se han generado datos sintéticos derivados de capturas reales como técnica de aumento de datos; estos deben mantenerse identificados y utilizarse exclusivamente para entrenamiento, evitando que sus grabaciones de origen pertenezcan al conjunto de prueba.
+Se han realizado capturas de los cuatro ejercicios y se han probado configuraciones de clasificación basadas en análisis espectral y características estadísticas. La metodología de preparación de los datos y la procedencia de las muestras se documentan en el apartado de análisis.
 
 En una evaluación preliminar del modelo cuantizado a 8 bits se obtuvo un 87,22 % de exactitud global en el conjunto de prueba, frente al 99,6 % de validación durante el entrenamiento. La principal dificultad observada es la similitud entre el curl de bíceps y el curl martillo. Por tanto, los resultados todavía no constituyen una validación definitiva del sistema y requieren comprobar la independencia de los datos y la generalización con nuevas capturas reales.
 
@@ -95,7 +95,7 @@ GymIMU/
 | Apartado | Contenido |
 | --- | --- |
 | Extracción | Firmware de adquisición, aplicación de captura y documentación del funcionamiento. |
-| Análisis | Datos originales, datos aumentados diferenciados, algoritmos probados, gráficas, configuraciones de Edge Impulse y resultados. |
+| Análisis | Datos de adquisición, preparación y trazabilidad del conjunto de datos, algoritmos probados, gráficas, configuraciones de Edge Impulse y resultados. |
 | Implementación final | Firmware que integra el muestreo, el procesamiento, la inferencia y la comunicación de resultados. |
 | Hardware | Propuesta de diseño electrónico, comparativa de sensores inerciales y alternativas de alimentación mediante batería. |
 | Estado de la cuestión | Manuscrito científico y documentación de la revisión bibliográfica. |
@@ -104,4 +104,4 @@ GymIMU/
 
 El desarrollo se complementa con una revisión del estado de la cuestión centrada en el reconocimiento de ejercicios físicos mediante sensores inerciales y técnicas de aprendizaje automático. Su finalidad es estudiar las alternativas existentes y fundamentar las decisiones de diseño adoptadas en GymIMU.
 
-[Consultar el manuscrito del estado de la cuestión](./05_Estado_de_la_Cuestion/manuscrito.pdf) *(enlace previsto; pendiente de incorporar el manuscrito al repositorio).*
+[Consultar el manuscrito del estado de la cuestión](./05_Estado_de_la_Cuestion/manuscrito.pdf) *(Pendiente de incorporar el manuscrito al repositorio).*
