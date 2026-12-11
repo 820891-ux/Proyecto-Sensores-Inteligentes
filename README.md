@@ -10,7 +10,7 @@ Para ello se emplea una placa Arduino Nano 33 BLE Sense, que permite adquirir si
 
 ## 2. Objetivos del proyecto
 
-El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuatro ejercicios de musculación utilizando una única unidad de medida inercial (IMU):
+El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuatro ejercicios de musculación y distinguirlos del reposo utilizando una única unidad de medida inercial (IMU):
 
 | Ejercicio | Etiqueta del clasificador |
 | --- | --- |
@@ -18,6 +18,7 @@ El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuat
 | Curl martillo | `curl_martillo` |
 | Elevaciones laterales | `elevacion_lateral` |
 | Extensión de tríceps por detrás de la cabeza | `extension_triceps` |
+| Reposo | `reposo` |
 
 Como objetivos complementarios se plantea:
 
@@ -27,7 +28,7 @@ Como objetivos complementarios se plantea:
 - Integrar la adquisición, el procesamiento, la clasificación y la transmisión de resultados en el dispositivo final.
 - Proponer un diseño hardware compacto y alimentado mediante batería, eliminando los componentes de la placa de desarrollo que no sean necesarios.
 
-Como ampliación, se contempla incorporar el conteo automático de repeticiones y la distinción entre repeticiones completas y parciales. Estas funciones quedan fuera del alcance del clasificador inicial de cuatro ejercicios.
+Como ampliación, se contempla incorporar el conteo automático de repeticiones y la distinción entre repeticiones completas y parciales. Estas funciones quedan fuera del alcance del clasificador actual.
 
 ## 3. Especificaciones técnicas
 
@@ -47,9 +48,9 @@ Como ampliación, se contempla incorporar el conteo automático de repeticiones 
 | Ventana de análisis inicial | 3000 ms |
 | Avance de ventana inicial | 500 ms |
 | Extracción de características | Spectral Analysis (FFT de 128 puntos) y Flatten |
-| Clasificador inicial | Red neuronal densa de 20 y 10 neuronas ocultas, con cuatro salidas |
+| Clasificador | Red neuronal densa con dos capas ocultas de 20 y 10 neuronas y cinco salidas |
 | Implementación final | Inferencia local en Arduino y transmisión inalámbrica de resultados |
-| Alimentación final | Batería de ion-litio recargable |
+| Alimentación propuesta para una versión portátil | Batería de ion-litio recargable |
 
 La tabla recoge tanto la configuración experimental como las especificaciones de diseño de la implementación final. Los parámetros del clasificador corresponden a la configuración experimental y podrán modificarse durante su optimización. La frecuencia de 50 Hz es nominal; durante la adquisición inalámbrica se han observado pérdidas de muestras que deben tenerse en cuenta en el procesamiento de los datos.
 
@@ -70,7 +71,7 @@ flowchart TD
     J --> K[Envío del ejercicio identificado]
 ```
 
-Durante la fase de desarrollo, las señales se registran en el ordenador para construir la base de datos y estudiar el comportamiento de los distintos ejercicios. El modelo analiza ventanas temporales y extrae características espectrales y estadísticas de los seis canales. La red neuronal utiliza estas características para asignar el movimiento a una de las cuatro clases.
+Durante la fase de desarrollo, las señales se registran en el ordenador para construir la base de datos y estudiar el comportamiento de los distintos ejercicios. El modelo analiza ventanas temporales y extrae características espectrales y estadísticas de los seis canales. La red neuronal utiliza estas características para asignar el movimiento a uno de los cuatro ejercicios o al reposo.
 
 El diseño de la implementación final integra el procesamiento y la clasificación en el dispositivo, de manera que no sea necesario enviar continuamente todas las muestras al ordenador para realizar la inferencia.
 
@@ -82,26 +83,17 @@ Para evaluar la configuración actual, se debe comprobar el rendimiento del clas
 
 ## 6. Organización del repositorio
 
-```text
-GymIMU/
-├── README.md
-├── 01_Extraccion/
-├── 02_Analisis/
-├── 03_Implementacion_Final/
-├── 04_Hardware/
-└── 05_Estado_de_la_Cuestion/
-```
+El proyecto se entrega en cuatro ramas de Git:
 
-| Apartado | Contenido |
+| Rama | Contenido |
 | --- | --- |
-| Extracción | Firmware de adquisición, aplicación de captura y documentación del funcionamiento. |
-| Análisis | Datos de adquisición, preparación y trazabilidad del conjunto de datos, algoritmos probados, gráficas, configuraciones de Edge Impulse y resultados. |
-| Implementación final | Firmware que integra el muestreo, el procesamiento, la inferencia y la comunicación de resultados. |
-| Hardware | Propuesta de diseño electrónico, comparativa de sensores inerciales y alternativas de alimentación mediante batería. |
-| Estado de la cuestión | Manuscrito científico y documentación de la revisión bibliográfica. |
+| [Introducción](https://github.com/820891-ux/Proyecto-Sensores-Inteligentes/tree/00_Introduccion) | Especificación del proyecto y referencia al manuscrito. |
+| [Extracción](https://github.com/820891-ux/Proyecto-Sensores-Inteligentes/tree/01_Extraccion) | Código, diagrama y explicación de la captura de datos. |
+| [Análisis](https://github.com/820891-ux/Proyecto-Sensores-Inteligentes/tree/02_Analisis) | Datos, métodos probados, gráficas y resultados del modelo. |
+| [Implementación final](https://github.com/820891-ux/Proyecto-Sensores-Inteligentes/tree/03_Implementacion_Final) | Firmware de inferencia, aplicación Python, diagrama y foto del montaje. |
 
 ## 7. Estado de la cuestión
 
 El desarrollo se complementa con una revisión del estado de la cuestión centrada en el reconocimiento de ejercicios físicos mediante sensores inerciales y técnicas de aprendizaje automático. Su finalidad es estudiar las alternativas existentes y fundamentar las decisiones de diseño adoptadas en GymIMU.
 
-[Consultar el manuscrito del estado de la cuestión](./05_Estado_de_la_Cuestion/manuscrito.pdf) *(Pendiente de incorporar el manuscrito al repositorio).*
+El manuscrito está pendiente de incorporarse. Una vez subido, se enlazará desde este README.
