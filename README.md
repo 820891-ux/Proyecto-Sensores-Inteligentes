@@ -15,8 +15,7 @@ El clasificador distingue **curl martillo, elevación lateral, extensión de tr�
 
 1. En Arduino IDE, instala el paquete de placas **Arduino Mbed OS Nano Boards** y las bibliotecas `Arduino_LSM9DS1` y `ArduinoBLE`.
 2. En el [proyecto de Edge Impulse](https://studio.edgeimpulse.com/studio/1177634), abre **Deployment** y exporta el modelo de cinco clases como **Arduino library**. La exportación verificada se llama `ei-reconocimiento_gimnasio-arduino-1.0.6-impulse-#1.zip`. El ZIP se obtiene desde Edge Impulse y no se incluye aquí.
-3. En Arduino IDE, importa el ZIP desde **Programa → Incluir biblioteca → Añadir biblioteca .ZIP**. Si ya tenías una versión de seis clases instalada, sustitúyela por la de cinco antes de compilar.
-4. Abre `Arduino/GymIMU_inferencia_BLE/GymIMU_inferencia_BLE.ino`, selecciona **Arduino Nano 33 BLE** y carga el programa en la Rev1. El dispositivo debe anunciarse como `GymIMU-IA`. El monitor serie funciona a 115200 baudios.
+3. Abre `Arduino/GymIMU_inferencia_BLE/GymIMU_inferencia_BLE.ino`, selecciona **Arduino Nano 33 BLE** y carga el programa en la Rev1. El dispositivo debe anunciarse como `GymIMU-IA`. El monitor serie funciona a 115200 baudios.
 
 ## 2. Ejecutar la aplicación en Windows
 
