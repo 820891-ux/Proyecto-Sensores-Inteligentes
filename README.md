@@ -14,7 +14,7 @@ El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuat
 
 | Ejercicio | Etiqueta del clasificador |
 | --- | --- |
-| Curl de bíceps | `curl_biceps` |
+| Press de hombro | `press_hombro` |
 | Curl martillo | `curl_martillo` |
 | Elevaciones laterales | `elevacion_lateral` |
 | Extensión de tríceps por detrás de la cabeza | `extension_triceps` |
@@ -78,7 +78,7 @@ El diseño de la implementación final integra el procesamiento y la clasificaci
 
 Se han realizado capturas de los cuatro ejercicios y se han probado configuraciones de clasificación basadas en análisis espectral y características estadísticas. La metodología de preparación de los datos y la procedencia de las muestras se documentan en el apartado de análisis.
 
-En una evaluación preliminar del modelo cuantizado a 8 bits se obtuvo un 87,22 % de exactitud global en el conjunto de prueba, frente al 99,6 % de validación durante el entrenamiento. La principal dificultad observada es la similitud entre el curl de bíceps y el curl martillo. Por tanto, los resultados todavía no constituyen una validación definitiva del sistema y requieren comprobar la independencia de los datos y la generalización con nuevas capturas reales.
+Para evaluar la configuración actual, se debe comprobar el rendimiento del clasificador en un conjunto de prueba independiente y verificar que generaliza a nuevas capturas reales.
 
 ## 6. Organización del repositorio
 
