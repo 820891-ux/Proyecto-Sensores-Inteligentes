@@ -21,7 +21,9 @@ La [captura del conjunto de datos en Edge Impulse](./resultados/grabaciones_de_p
 | Reposo | 10 | 2 |
 | **Total** | **50** | **10** |
 
-Los 50 CSV de GitHub no son el mismo inventario que muestran las pestañas de Edge Impulse. Con la captura disponible se puede confirmar el total de Training, pero no su reparto por clase ni si alguna grabación de entrenamiento comparte origen con las de Test.
+Los recuentos de GitHub y Edge Impulse corresponden a listas distintas. La exportación disponible tiene ocho archivos de entrenamiento por cada una de las cinco clases finales y ocho de una sexta clase usada en una versión anterior. La captura final confirma el total de 48 en Training, pero no muestra su desglose. Tampoco se ha podido confirmar que Training y Test no compartan capturas de origen.
+
+[Proyecto `reconocimiento_gimnasio` en Edge Impulse Studio](https://studio.edgeimpulse.com/studio/1177634) (requiere iniciar sesión y tener acceso al proyecto).
 
 ## Métodos probados
 
