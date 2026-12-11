@@ -8,6 +8,21 @@ En [`datos_raw/`](./datos_raw/) hay **50 archivos CSV**, repartidos en cinco cla
 
 Cada CSV incluye el tiempo en milisegundos y los tres ejes del acelerómetro y del giroscopio. Para el análisis en Edge Impulse se configuró una frecuencia de 50 Hz. Las señales se analizaron en ventanas de 3 segundos, con un avance de 0,5 segundos entre ventanas consecutivas.
 
+### Entrenamiento y prueba
+
+La [captura del conjunto de datos en Edge Impulse](./resultados/grabaciones_de_prueba.png) muestra **48 grabaciones en Training y 10 en Test**. El listado de Test permite verificar el reparto por clase:
+
+| Clase | CSV en el repositorio | Grabaciones en Test |
+| --- | ---: | ---: |
+| Curl martillo | 10 | 2 |
+| Elevación lateral | 10 | 2 |
+| Extensión de tríceps | 10 | 2 |
+| Press de hombro | 10 | 2 |
+| Reposo | 10 | 2 |
+| **Total** | **50** | **10** |
+
+Los 50 CSV de GitHub no son el mismo inventario que muestran las pestañas de Edge Impulse. Con la captura disponible se puede confirmar el total de Training, pero no su reparto por clase ni si alguna grabación de entrenamiento comparte origen con las de Test.
+
 ## Métodos probados
 
 | Procesamiento | Qué recibe la red | Qué se observó |
