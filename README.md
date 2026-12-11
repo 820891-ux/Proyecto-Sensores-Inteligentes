@@ -1,107 +1,40 @@
-# GymIMU — Reconocimiento de ejercicios mediante sensores inerciales
+# GymIMU · Análisis de datos
 
-Proyecto de la asignatura de Redes de Sensores y Sistemas Embebidos de la Universidad de Zaragoza.
+El objetivo de esta parte es reconocer cuatro ejercicios y distinguirlos del reposo a partir del acelerómetro y el giroscopio de la muñeca. El análisis y el entrenamiento se hicieron en Edge Impulse.
 
-## 1. Introducción
+## Datos y preparación
 
-GymIMU es un sistema de monitorización de ejercicios de musculación basado en sensores inerciales y técnicas de aprendizaje automático. El proyecto busca identificar automáticamente el ejercicio que está realizando el usuario a partir del movimiento de su muñeca, sin necesidad de utilizar cámaras ni introducir manualmente el tipo de actividad.
+En [`datos_raw/`](./datos_raw/) se conservan **50 CSV**, 10 por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo. Cada archivo contiene el tiempo en milisegundos, tres ejes de aceleración y tres de velocidad angular. La [nota del conjunto de datos](./datos_raw/README.md) explica las diferencias del eje temporal entre archivos.
 
-Para ello se emplea una placa Arduino Nano 33 BLE Sense, que permite adquirir simultáneamente las señales del acelerómetro y del giroscopio. Los datos se transmiten mediante Bluetooth Low Energy (BLE) a un ordenador, donde se visualizan y almacenan para su posterior análisis. A partir de estas señales se desarrolla un modelo de clasificación mediante Edge Impulse, con el objetivo final de ejecutar la inferencia en el propio microcontrolador.
+Los archivos **1 a 5** de cada clase proceden de capturas; los **6 a 10** son datos aumentados. El [listado de prueba](./resultados/grabaciones_de_prueba.png) contiene **10 grabaciones procedentes de capturas**, dos por clase. Los datos aumentados no deben usarse en prueba. Para evaluar con independencia, una captura y todos sus derivados deben quedarse del mismo lado de la separación entre entrenamiento y prueba.
 
-## 2. Objetivos del proyecto
+## Métodos probados
 
-El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuatro ejercicios de musculación utilizando una única unidad de medida inercial (IMU):
+| Procesamiento | Qué recibe la red | Qué se observó |
+| --- | --- | --- |
+| **Spectral Analysis + Flatten** | 456 características por ventana obtenidas a partir de los seis ejes. | La versión inicial confundía los dos tipos de curl. Se mantuvo este procesamiento y se sustituyó el curl de bíceps por press de hombro en las clases finales. |
+| **Raw Data** | 900 valores temporales por ventana: 150 muestras × 6 ejes. | En el ensayo con Arduino, el modelo tendía a predecir curl de bíceps para movimientos distintos. No se usó en la implementación final. |
 
-| Ejercicio | Etiqueta del clasificador |
-| --- | --- |
-| Curl de bíceps | `curl_biceps` |
-| Curl martillo | `curl_martillo` |
-| Elevaciones laterales | `elevacion_lateral` |
-| Extensión de tríceps por detrás de la cabeza | `extension_triceps` |
+Se eligió **Spectral Analysis + Flatten** para la implementación final. Las dos versiones no se evaluaron con las mismas clases, así que los resultados no permiten atribuir la diferencia de rendimiento solo al procesamiento.
 
-Como objetivos complementarios se plantea:
+### Configuración final
 
-- Diseñar un sistema de adquisición inalámbrica y almacenamiento de señales inerciales.
-- Construir una base de datos de los cuatro ejercicios y analizar las características que permiten diferenciarlos.
-- Entrenar y evaluar un clasificador compatible con los recursos de un microcontrolador.
-- Integrar la adquisición, el procesamiento, la clasificación y la transmisión de resultados en el dispositivo final.
-- Proponer un diseño hardware compacto y alimentado mediante batería, eliminando los componentes de la placa de desarrollo que no sean necesarios.
+- **Entrada:** seis ejes a 50 Hz, ventanas de 3.000 ms y avance de 500 ms.
+- **Características:** análisis espectral y características estadísticas con Flatten. Ambos bloques usan los seis ejes.
+- **Red:** 456 entradas, dos capas densas de 20 y 10 neuronas y cinco salidas.
+- **Entrenamiento:** 50 ciclos, tasa de aprendizaje de 0,0005. Los resultados de abajo corresponden al modelo cuantizado a 8 bits.
 
-Como ampliación, se contempla incorporar el conteo automático de repeticiones y la distinción entre repeticiones completas y parciales. Estas funciones quedan fuera del alcance del clasificador inicial de cuatro ejercicios.
+[Configuración del impulso](./resultados/configuracion_impulso.png) · [Configuración del clasificador](./resultados/configuracion_clasificador.png)
 
-## 3. Especificaciones técnicas
+## Resultados
 
-| Parámetro | Especificación |
-| --- | --- |
-| Plataforma de desarrollo | Arduino Nano 33 BLE Sense |
-| Sensor | IMU de seis ejes: acelerómetro y giroscopio triaxiales |
-| Ubicación | Muñeca, con fijación solidaria al movimiento de la mano |
-| Frecuencia de muestreo nominal | 50 Hz |
-| Variables adquiridas | `accX`, `accY`, `accZ`, `gyrX`, `gyrY`, `gyrZ` |
-| Unidades | Aceleración en g y velocidad angular en °/s |
-| Comunicación inalámbrica | Bluetooth Low Energy (BLE) |
-| Aplicación de adquisición | GymIMU v3 (Python, PC) |
-| Formato de almacenamiento | CSV con marca temporal y seis canales inerciales |
-| Duración habitual de captura | 20 segundos |
-| Plataforma de aprendizaje automático | Edge Impulse |
-| Ventana de análisis inicial | 3000 ms |
-| Avance de ventana inicial | 500 ms |
-| Extracción de características | Spectral Analysis (FFT de 128 puntos) y Flatten |
-| Clasificador inicial | Red neuronal densa de 20 y 10 neuronas ocultas, con cuatro salidas |
-| Implementación final | Inferencia local en Arduino y transmisión inalámbrica de resultados |
-| Alimentación final | Batería de ion-litio recargable |
+| Evaluación | Exactitud | Observación |
+| --- | ---: | --- |
+| [Validación](./resultados/validacion_modelo_int8.png) | **99,6 %** | La matriz muestra un 1,8 % de casos de curl martillo clasificados como press de hombro. |
+| [Model testing](./resultados/matriz_confusion_modelo_final.png) | **100 %** | La matriz no muestra confusiones entre las cinco clases en el conjunto evaluado. |
 
-La tabla recoge tanto la configuración experimental como las especificaciones de diseño de la implementación final. Los parámetros del clasificador corresponden a la configuración experimental y podrán modificarse durante su optimización. La frecuencia de 50 Hz es nominal; durante la adquisición inalámbrica se han observado pérdidas de muestras que deben tenerse en cuenta en el procesamiento de los datos.
+![Matriz de confusión del modelo int8 en Model testing](./resultados/matriz_confusion_modelo_final.png)
 
-## 4. Funcionamiento general del sistema
+## Conclusiones
 
-```mermaid
-flowchart TD
-    A[Movimiento del usuario] --> B[IMU en la muñeca]
-    B --> C[Arduino Nano 33 BLE Sense]
-    C --> D[Transmisión BLE de señales]
-    D --> E[Aplicación GymIMU v3]
-    E --> F[Capturas CSV]
-    F --> G[Procesamiento y extracción de características]
-    G --> H[Entrenamiento y evaluación en Edge Impulse]
-    H --> I[Modelo para sistema embebido]
-    I --> J[Inferencia local en Arduino]
-    B --> J
-    J --> K[Envío del ejercicio identificado]
-```
-
-Durante la fase de desarrollo, las señales se registran en el ordenador para construir la base de datos y estudiar el comportamiento de los distintos ejercicios. El modelo analiza ventanas temporales y extrae características espectrales y estadísticas de los seis canales. La red neuronal utiliza estas características para asignar el movimiento a una de las cuatro clases.
-
-El diseño de la implementación final integra el procesamiento y la clasificación en el dispositivo, de manera que no sea necesario enviar continuamente todas las muestras al ordenador para realizar la inferencia.
-
-## 5. Estado del desarrollo
-
-Se han realizado capturas de los cuatro ejercicios y se han probado configuraciones de clasificación basadas en análisis espectral y características estadísticas. La metodología de preparación de los datos y la procedencia de las muestras se documentan en el apartado de análisis.
-
-En una evaluación preliminar del modelo cuantizado a 8 bits se obtuvo un 87,22 % de exactitud global en el conjunto de prueba, frente al 99,6 % de validación durante el entrenamiento. La principal dificultad observada es la similitud entre el curl de bíceps y el curl martillo. Por tanto, los resultados todavía no constituyen una validación definitiva del sistema y requieren comprobar la independencia de los datos y la generalización con nuevas capturas reales.
-
-## 6. Organización del repositorio
-
-```text
-GymIMU/
-├── README.md
-├── 01_Extraccion/
-├── 02_Analisis/
-├── 03_Implementacion_Final/
-├── 04_Hardware/
-└── 05_Estado_de_la_Cuestion/
-```
-
-| Apartado | Contenido |
-| --- | --- |
-| Extracción | Firmware de adquisición, aplicación de captura y documentación del funcionamiento. |
-| Análisis | Datos de adquisición, preparación y trazabilidad del conjunto de datos, algoritmos probados, gráficas, configuraciones de Edge Impulse y resultados. |
-| Implementación final | Firmware que integra el muestreo, el procesamiento, la inferencia y la comunicación de resultados. |
-| Hardware | Propuesta de diseño electrónico, comparativa de sensores inerciales y alternativas de alimentación mediante batería. |
-| Estado de la cuestión | Manuscrito científico y documentación de la revisión bibliográfica. |
-
-## 7. Estado de la cuestión
-
-El desarrollo se complementa con una revisión del estado de la cuestión centrada en el reconocimiento de ejercicios físicos mediante sensores inerciales y técnicas de aprendizaje automático. Su finalidad es estudiar las alternativas existentes y fundamentar las decisiones de diseño adoptadas en GymIMU.
-
-[Consultar el manuscrito del estado de la cuestión](./05_Estado_de_la_Cuestion/manuscrito.pdf) *(Pendiente de incorporar el manuscrito al repositorio).*
+El modelo final distinguió los cuatro ejercicios y el reposo sin confusiones en el conjunto de prueba mostrado. El **100 %** describe esta prueba, con dos grabaciones por clase; las ventanas solapadas de una misma grabación no son ensayos independientes. Para comprobar si el resultado se mantiene, conviene probar con nuevas sesiones y usuarios, y verificar que ningún dato aumentado de entrenamiento derive de una captura de prueba.
