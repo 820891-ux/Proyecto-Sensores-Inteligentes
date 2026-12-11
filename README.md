@@ -6,8 +6,6 @@ El objetivo de esta parte es reconocer cuatro ejercicios y distinguirlos del rep
 
 El conjunto de datos de Carlos Gil contiene **50 archivos CSV**, disponibles en [`datos_raw/`](./datos_raw/), con 10 archivos por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo. Cada archivo contiene el tiempo en milisegundos, tres ejes de aceleración y tres de velocidad angular. La [nota del conjunto de datos](./datos_raw/README.md) explica las diferencias del eje temporal entre archivos.
 
-El [listado de prueba](./resultados/grabaciones_de_prueba.png) contiene **10 grabaciones**, dos por clase, seleccionadas entre los archivos 1 a 5. Los archivos 6 a 10 se reservan para entrenamiento. Para garantizar una evaluación independiente, los archivos que comparten una captura de origen deben mantenerse en el mismo conjunto.
-
 ## Métodos probados
 
 | Procesamiento | Qué recibe la red | Qué se observó |
