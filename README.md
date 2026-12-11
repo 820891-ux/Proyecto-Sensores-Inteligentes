@@ -4,6 +4,28 @@ El Arduino Nano 33 BLE Sense Rev1 lee el acelerómetro y el giroscopio de la mu�
 
 El clasificador distingue **curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo**. Cada inferencia utiliza una ventana de 150 muestras por eje (3 segundos a 50 Hz nominales). El firmware espera 2 segundos antes de cada ventana y no solapa las ventanas; este ciclo en la placa es distinto del avance usado durante el análisis en Edge Impulse.
 
+
+## Diagrama de funcionamiento
+
+```mermaid
+flowchart TD
+    IMU["IMU en la muñeca<br/>Acelerómetro y giroscopio"]
+    ADC["Arduino: muestreo a 50 Hz nominales<br/>Ventanas de 150 muestras por eje"]
+    IA["Arduino: procesamiento e inferencia local<br/>Modelo de Edge Impulse"]
+    BLE["BLE: envío de probabilidades<br/>y estado de captura"]
+    PC["Python: muestra el ejercicio y el progreso<br/>Guarda el historial y lo exporta a CSV"]
+    IMU --> ADC --> IA --> BLE --> PC
+    PC -. "Iniciar o parar por BLE" .-> ADC
+```
+
+Al pulsar **Iniciar captura**, la placa espera 2 segundos, recoge una ventana de 3 segundos y la clasifica. El ordenador recibe el resultado y el estado de la captura, no las señales crudas. El ciclo se repite hasta pulsar **Parar captura**.
+
+## Montaje en la muñeca
+
+El Arduino va en un soporte colocado bajo la correa del guante, en la cara interna de la muñeca. Así, la IMU acompaña el movimiento de la muñeca durante el ejercicio.
+
+<img src="./Arduino/montaje_muneca.png" alt="Arduino en un soporte bajo la correa del guante, junto a la muñeca" width="360">
+
 ## Archivos
 
 - [Firmware Arduino](./Arduino/GymIMU_inferencia_BLE/GymIMU_inferencia_BLE.ino)
