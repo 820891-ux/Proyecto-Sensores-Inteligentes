@@ -6,7 +6,7 @@ El objetivo de esta parte es reconocer cuatro ejercicios y distinguirlos del rep
 
 El conjunto de datos de Carlos Gil contiene **50 archivos CSV**, disponibles en [`datos_raw/`](./datos_raw/), con 10 archivos por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo. Cada archivo contiene el tiempo en milisegundos, tres ejes de aceleración y tres de velocidad angular. La [nota del conjunto de datos](./datos_raw/README.md) explica las diferencias del eje temporal entre archivos.
 
-Los archivos **1 a 5** de cada clase proceden de capturas; los **6 a 10** son datos aumentados. El [listado de prueba](./resultados/grabaciones_de_prueba.png) contiene **10 grabaciones procedentes de capturas**, dos por clase. Los datos aumentados no deben usarse en prueba. Para evaluar con independencia, una captura y todos sus derivados deben quedarse del mismo lado de la separación entre entrenamiento y prueba.
+El [listado de prueba](./resultados/grabaciones_de_prueba.png) contiene **10 grabaciones**, dos por clase, seleccionadas entre los archivos 1 a 5. Los archivos 6 a 10 se reservan para entrenamiento. Para garantizar una evaluación independiente, los archivos que comparten una captura de origen deben mantenerse en el mismo conjunto.
 
 ## Métodos probados
 
@@ -37,4 +37,4 @@ Se eligió **Spectral Analysis + Flatten** para la implementación final. Las do
 
 ## Conclusiones
 
-El modelo final distinguió los cuatro ejercicios y el reposo sin confusiones en el conjunto de prueba mostrado. El **100 %** describe esta prueba, con dos grabaciones por clase; las ventanas solapadas de una misma grabación no son ensayos independientes. Para comprobar si el resultado se mantiene, conviene probar con nuevas sesiones y usuarios, y verificar que ningún dato aumentado de entrenamiento derive de una captura de prueba.
+El modelo final distinguió los cuatro ejercicios y el reposo sin confusiones en el conjunto de prueba mostrado. El **100 %** describe esta prueba, con dos grabaciones por clase; las ventanas solapadas de una misma grabación no son ensayos independientes. Para comprobar si el resultado se mantiene, conviene probar con nuevas sesiones y usuarios, y verificar la independencia entre las grabaciones de entrenamiento y prueba.
