@@ -6,7 +6,7 @@ El objetivo de esta parte es reconocer cuatro ejercicios y distinguirlos del rep
 
 En [`datos_raw/`](./datos_raw/) hay **50 archivos CSV**, repartidos en cinco clases con 10 archivos por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo.
 
-Cada CSV incluye el tiempo en milisegundos y los tres ejes del acelerómetro y del giroscopio. En los archivos 1 a 5 de press de hombro y reposo, el intervalo de tiempo coincide con el de la exportación de Edge Impulse y no refleja los tiempos reales de llegada de las muestras.
+Cada CSV incluye el tiempo en milisegundos y los tres ejes del acelerómetro y del giroscopio. Para el análisis en Edge Impulse se configuró una frecuencia de 50 Hz. Las señales se analizaron en ventanas de 3 segundos, con un avance de 0,5 segundos entre ventanas consecutivas.
 
 ## Métodos probados
 
