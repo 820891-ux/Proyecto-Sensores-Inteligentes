@@ -1,107 +1,49 @@
-# GymIMU — Reconocimiento de ejercicios mediante sensores inerciales
+# GymIMU · Implementación final
 
-Proyecto de la asignatura de Redes de Sensores y Sistemas Embebidos de la Universidad de Zaragoza.
+El Arduino Nano 33 BLE Sense Rev1 lee el acelerómetro y el giroscopio de la muñeca, ejecuta el modelo de Edge Impulse en la propia placa y envía el resultado al ordenador por Bluetooth Low Energy (BLE). La aplicación de Python muestra las probabilidades, el progreso de la captura y el historial, que se puede exportar a CSV. En esta fase no se envían las muestras crudas de la IMU.
 
-## 1. Introducción
+El clasificador distingue **curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo**. Cada inferencia utiliza una ventana de 150 muestras por eje (3 segundos a 50 Hz nominales). El firmware espera 2 segundos antes de cada ventana y no solapa las ventanas; este ciclo en la placa es distinto del avance usado durante el análisis en Edge Impulse.
 
-GymIMU es un sistema de monitorización de ejercicios de musculación basado en sensores inerciales y técnicas de aprendizaje automático. El proyecto busca identificar automáticamente el ejercicio que está realizando el usuario a partir del movimiento de su muñeca, sin necesidad de utilizar cámaras ni introducir manualmente el tipo de actividad.
+## Archivos
 
-Para ello se emplea una placa Arduino Nano 33 BLE Sense, que permite adquirir simultáneamente las señales del acelerómetro y del giroscopio. Los datos se transmiten mediante Bluetooth Low Energy (BLE) a un ordenador, donde se visualizan y almacenan para su posterior análisis. A partir de estas señales se desarrolla un modelo de clasificación mediante Edge Impulse, con el objetivo final de ejecutar la inferencia en el propio microcontrolador.
+- [Firmware Arduino](./Arduino/GymIMU_inferencia_BLE/GymIMU_inferencia_BLE.ino)
+- [Aplicación de resultados en Python](./Python/GymIMU_resultados.py) y [dependencias](./Python/requirements.txt)
+- [Capturas de la aplicación](./Capturas/README.md)
+- [Análisis y resultados del modelo](https://github.com/820891-ux/Proyecto-Sensores-Inteligentes/blob/02_Analisis/README.md)
 
-## 2. Objetivos del proyecto
+## 1. Preparar el Arduino
 
-El objetivo principal es desarrollar un sistema embebido capaz de reconocer cuatro ejercicios de musculación utilizando una única unidad de medida inercial (IMU):
+1. En Arduino IDE, instala el paquete de placas **Arduino Mbed OS Nano Boards** y las bibliotecas `Arduino_LSM9DS1` y `ArduinoBLE`.
+2. En el [proyecto de Edge Impulse](https://studio.edgeimpulse.com/studio/1177634), abre **Deployment** y exporta el modelo de cinco clases como **Arduino library**. La exportación verificada se llama `ei-reconocimiento_gimnasio-arduino-1.0.6-impulse-#1.zip`. El ZIP se obtiene desde Edge Impulse y no se incluye aquí.
+3. En Arduino IDE, importa el ZIP desde **Programa → Incluir biblioteca → Añadir biblioteca .ZIP**. Si ya tenías una versión de seis clases instalada, sustitúyela por la de cinco antes de compilar.
+4. Abre `Arduino/GymIMU_inferencia_BLE/GymIMU_inferencia_BLE.ino`, selecciona **Arduino Nano 33 BLE** y carga el programa en la Rev1. El dispositivo debe anunciarse como `GymIMU-IA`. El monitor serie funciona a 115200 baudios.
 
-| Ejercicio | Etiqueta del clasificador |
-| --- | --- |
-| Curl de bíceps | `curl_biceps` |
-| Curl martillo | `curl_martillo` |
-| Elevaciones laterales | `elevacion_lateral` |
-| Extensión de tríceps por detrás de la cabeza | `extension_triceps` |
+## 2. Ejecutar la aplicación en Windows
 
-Como objetivos complementarios se plantea:
+Abre PowerShell en la carpeta descargada del repositorio:
 
-- Diseñar un sistema de adquisición inalámbrica y almacenamiento de señales inerciales.
-- Construir una base de datos de los cuatro ejercicios y analizar las características que permiten diferenciarlos.
-- Entrenar y evaluar un clasificador compatible con los recursos de un microcontrolador.
-- Integrar la adquisición, el procesamiento, la clasificación y la transmisión de resultados en el dispositivo final.
-- Proponer un diseño hardware compacto y alimentado mediante batería, eliminando los componentes de la placa de desarrollo que no sean necesarios.
-
-Como ampliación, se contempla incorporar el conteo automático de repeticiones y la distinción entre repeticiones completas y parciales. Estas funciones quedan fuera del alcance del clasificador inicial de cuatro ejercicios.
-
-## 3. Especificaciones técnicas
-
-| Parámetro | Especificación |
-| --- | --- |
-| Plataforma de desarrollo | Arduino Nano 33 BLE Sense |
-| Sensor | IMU de seis ejes: acelerómetro y giroscopio triaxiales |
-| Ubicación | Muñeca, con fijación solidaria al movimiento de la mano |
-| Frecuencia de muestreo nominal | 50 Hz |
-| Variables adquiridas | `accX`, `accY`, `accZ`, `gyrX`, `gyrY`, `gyrZ` |
-| Unidades | Aceleración en g y velocidad angular en °/s |
-| Comunicación inalámbrica | Bluetooth Low Energy (BLE) |
-| Aplicación de adquisición | GymIMU v3 (Python, PC) |
-| Formato de almacenamiento | CSV con marca temporal y seis canales inerciales |
-| Duración habitual de captura | 20 segundos |
-| Plataforma de aprendizaje automático | Edge Impulse |
-| Ventana de análisis inicial | 3000 ms |
-| Avance de ventana inicial | 500 ms |
-| Extracción de características | Spectral Analysis (FFT de 128 puntos) y Flatten |
-| Clasificador inicial | Red neuronal densa de 20 y 10 neuronas ocultas, con cuatro salidas |
-| Implementación final | Inferencia local en Arduino y transmisión inalámbrica de resultados |
-| Alimentación final | Batería de ion-litio recargable |
-
-La tabla recoge tanto la configuración experimental como las especificaciones de diseño de la implementación final. Los parámetros del clasificador corresponden a la configuración experimental y podrán modificarse durante su optimización. La frecuencia de 50 Hz es nominal; durante la adquisición inalámbrica se han observado pérdidas de muestras que deben tenerse en cuenta en el procesamiento de los datos.
-
-## 4. Funcionamiento general del sistema
-
-```mermaid
-flowchart TD
-    A[Movimiento del usuario] --> B[IMU en la muñeca]
-    B --> C[Arduino Nano 33 BLE Sense]
-    C --> D[Transmisión BLE de señales]
-    D --> E[Aplicación GymIMU v3]
-    E --> F[Capturas CSV]
-    F --> G[Procesamiento y extracción de características]
-    G --> H[Entrenamiento y evaluación en Edge Impulse]
-    H --> I[Modelo para sistema embebido]
-    I --> J[Inferencia local en Arduino]
-    B --> J
-    J --> K[Envío del ejercicio identificado]
+```powershell
+py -m pip install -r .\Python\requirements.txt
+py .\Python\GymIMU_resultados.py
 ```
 
-Durante la fase de desarrollo, las señales se registran en el ordenador para construir la base de datos y estudiar el comportamiento de los distintos ejercicios. El modelo analiza ventanas temporales y extrae características espectrales y estadísticas de los seis canales. La red neuronal utiliza estas características para asignar el movimiento a una de las cuatro clases.
+Activa Bluetooth, cierra el programa de adquisición si está abierto y pulsa **Conectar**. El Arduino espera hasta que pulses **Iniciar captura**. La pantalla muestra la pausa, el muestreo, el procesamiento y el resultado. **Parar captura** detiene el ciclo; el historial se conserva. La hora del CSV corresponde a la recepción del resultado en el ordenador.
 
-El diseño de la implementación final integra el procesamiento y la clasificación en el dispositivo, de manera que no sea necesario enviar continuamente todas las muestras al ordenador para realizar la inferencia.
+Para probar la interfaz sin placa:
 
-## 5. Estado del desarrollo
-
-Se han realizado capturas de los cuatro ejercicios y se han probado configuraciones de clasificación basadas en análisis espectral y características estadísticas. La metodología de preparación de los datos y la procedencia de las muestras se documentan en el apartado de análisis.
-
-En una evaluación preliminar del modelo cuantizado a 8 bits se obtuvo un 87,22 % de exactitud global en el conjunto de prueba, frente al 99,6 % de validación durante el entrenamiento. La principal dificultad observada es la similitud entre el curl de bíceps y el curl martillo. Por tanto, los resultados todavía no constituyen una validación definitiva del sistema y requieren comprobar la independencia de los datos y la generalización con nuevas capturas reales.
-
-## 6. Organización del repositorio
-
-```text
-GymIMU/
-├── README.md
-├── 01_Extraccion/
-├── 02_Analisis/
-├── 03_Implementacion_Final/
-├── 04_Hardware/
-└── 05_Estado_de_la_Cuestion/
+```powershell
+py .\Python\GymIMU_resultados.py --demo
 ```
 
-| Apartado | Contenido |
+El modo demo muestra datos simulados, no predicciones del Arduino.
+
+## Comunicación BLE
+
+| Característica | Función |
 | --- | --- |
-| Extracción | Firmware de adquisición, aplicación de captura y documentación del funcionamiento. |
-| Análisis | Datos de adquisición, preparación y trazabilidad del conjunto de datos, algoritmos probados, gráficas, configuraciones de Edge Impulse y resultados. |
-| Implementación final | Firmware que integra el muestreo, el procesamiento, la inferencia y la comunicación de resultados. |
-| Hardware | Propuesta de diseño electrónico, comparativa de sensores inerciales y alternativas de alimentación mediante batería. |
-| Estado de la cuestión | Manuscrito científico y documentación de la revisión bibliográfica. |
+| Resultado | Notifica la secuencia y las probabilidades de clasificación en un paquete de 20 bytes. |
+| Etiquetas | Permite leer los nombres de las clases directamente del modelo instalado. |
+| Estado | Notifica la fase de adquisición y su progreso. |
+| Control | Recibe las órdenes de inicio (`0x01`) y parada (`0x00`). |
 
-## 7. Estado de la cuestión
-
-El desarrollo se complementa con una revisión del estado de la cuestión centrada en el reconocimiento de ejercicios físicos mediante sensores inerciales y técnicas de aprendizaje automático. Su finalidad es estudiar las alternativas existentes y fundamentar las decisiones de diseño adoptadas en GymIMU.
-
-[Consultar el manuscrito del estado de la cuestión](./05_Estado_de_la_Cuestion/manuscrito.pdf) *(Pendiente de incorporar el manuscrito al repositorio).*
+La prueba en placa debe comprobar que Python conecta con `GymIMU-IA`, que las cinco etiquetas se reciben en el orden del modelo y que se puede iniciar, parar y exportar una sesión.
