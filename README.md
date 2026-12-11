@@ -4,7 +4,7 @@ El objetivo de esta parte es reconocer cuatro ejercicios y distinguirlos del rep
 
 ## Datos y preparación
 
-En [`datos_raw/`](./datos_raw/) se conservan **50 CSV**, 10 por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo. Cada archivo contiene el tiempo en milisegundos, tres ejes de aceleración y tres de velocidad angular. La [nota del conjunto de datos](./datos_raw/README.md) explica las diferencias del eje temporal entre archivos.
+El conjunto de datos de Carlos Gil contiene **50 archivos CSV**, disponibles en [`datos_raw/`](./datos_raw/), con 10 archivos por clase: curl martillo, elevación lateral, extensión de tríceps, press de hombro y reposo. Cada archivo contiene el tiempo en milisegundos, tres ejes de aceleración y tres de velocidad angular. La [nota del conjunto de datos](./datos_raw/README.md) explica las diferencias del eje temporal entre archivos.
 
 Los archivos **1 a 5** de cada clase proceden de capturas; los **6 a 10** son datos aumentados. El [listado de prueba](./resultados/grabaciones_de_prueba.png) contiene **10 grabaciones procedentes de capturas**, dos por clase. Los datos aumentados no deben usarse en prueba. Para evaluar con independencia, una captura y todos sus derivados deben quedarse del mismo lado de la separación entre entrenamiento y prueba.
 
